@@ -29,5 +29,7 @@ jobs:
           HABITS_GITHUB_TOKEN: ${{ secrets.HABITS_GITHUB_TOKEN }}
           # Optional; consumed by deploy/private-apps.sh (empty = skipped). Never echoed.
           REVIEW_TOKEN: ${{ secrets.REVIEW_TOKEN }}
+          # Optional; the songs app's owner header (deploy/run.sh writes an nginx snippet). Never echoed.
+          SONGS_OWNER_SECRET: ${{ secrets.SONGS_OWNER_SECRET }}
         run: |
-          ssh ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} "cd /var/www/prabhanshu.space && HABITS_GITHUB_TOKEN='${{ secrets.HABITS_GITHUB_TOKEN }}' REVIEW_TOKEN='$REVIEW_TOKEN' ./deploy/run.sh"
+          ssh ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} "cd /var/www/prabhanshu.space && HABITS_GITHUB_TOKEN='${{ secrets.HABITS_GITHUB_TOKEN }}' REVIEW_TOKEN='$REVIEW_TOKEN' SONGS_OWNER_SECRET='$SONGS_OWNER_SECRET' ./deploy/run.sh"

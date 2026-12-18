@@ -77,6 +77,17 @@ REPO_NGINX_CONF="deploy/nginx/personal-website.conf"
 # Always backup existing config with timestamp
 sudo cp "$NGINX_CONF" "${NGINX_CONF}.bak.$(date +%Y%m%d_%H%M%S)" 2>/dev/null || true
 
+# Songs app owner header (see the /songs/owner-login location). Written before the
+# config is copied because the config includes it. Never echoed; root-only file.
+# No (or malformed) secret = an empty header, which the app refuses.
+sudo mkdir -p /etc/nginx/snippets
+if printf '%s' "${SONGS_OWNER_SECRET:-}" | grep -Eq '^[A-Za-z0-9]{32,128}$'; then
+    printf 'proxy_set_header X-Songs-Owner "%s";\n' "$SONGS_OWNER_SECRET" | sudo tee /etc/nginx/snippets/songs-owner.conf >/dev/null
+else
+    printf 'proxy_set_header X-Songs-Owner "";\n' | sudo tee /etc/nginx/snippets/songs-owner.conf >/dev/null
+fi
+sudo chmod 600 /etc/nginx/snippets/songs-owner.conf
+
 # Copy repo config (includes SSL directives and HTTPS redirect)
 # No certbot needed during deploy — certs are managed by certbot timer
 sudo cp "$REPO_NGINX_CONF" "$NGINX_CONF"
